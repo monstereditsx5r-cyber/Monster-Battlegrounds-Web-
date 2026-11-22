@@ -1,0 +1,222 @@
+/* MONSTER BATTLEGROUNDS - styles */
+:root {
+  --bg: #090817;
+  --panel: rgba(16, 13, 43, 0.86);
+  --violet: #a45cff;
+  --cyan: #00eaff;
+  --pink: #ff4fd8;
+  --pad: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: #fff;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+#game { position: fixed; inset: 0; }
+#game canvas { display: block; width: 100%; height: 100%; }
+#touch-layer { position: fixed; inset: 0; z-index: 1; touch-action: none; }
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  padding: calc(var(--pad) + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right))
+           calc(var(--pad) + env(safe-area-inset-bottom)) calc(var(--pad) + env(safe-area-inset-left));
+  visibility: hidden;
+}
+body.playing #hud { visibility: visible; }
+
+.top-left { position: absolute; top: calc(var(--pad) + env(safe-area-inset-top)); left: calc(var(--pad) + env(safe-area-inset-left)); }
+.top-right {
+  position: absolute;
+  top: calc(var(--pad) + env(safe-area-inset-top));
+  right: calc(var(--pad) + env(safe-area-inset-right));
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.pill, .chip {
+  background: var(--panel);
+  border: 1px solid var(--violet);
+  border-radius: 12px;
+  padding: 8px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+.pill b { color: var(--cyan); font-size: 15px; margin-left: 3px; }
+.gem { color: var(--cyan); }
+.chip { pointer-events: auto; border-color: var(--cyan); font-family: inherit; min-height: 34px; }
+.chip:active { background: rgba(0, 234, 255, 0.25); }
+
+#toast {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translate(-50%, 6px);
+  background: var(--panel);
+  border: 1px solid var(--cyan);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 800;
+  color: var(--cyan);
+  opacity: 0;
+  transition: opacity 0.15s, transform 0.15s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* floating joystick */
+#stickBase {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 234, 255, 0.7);
+  background: rgba(16, 13, 43, 0.45);
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+#stickBase.on { opacity: 1; }
+#stickKnob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: rgba(164, 92, 255, 0.85);
+  border: 2px solid #fff;
+}
+
+/* action buttons */
+.act {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  background: rgba(23, 18, 56, 0.8);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  padding: 0;
+  display: none;
+}
+.act .lbl { position: relative; z-index: 1; font-size: 13px; }
+.act .fill { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); transform-origin: top; transform: scaleY(0); }
+.act.down { background: rgba(0, 234, 255, 0.35); }
+#jumpBtn { width: 88px; height: 88px; right: calc(26px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); border-color: var(--violet); }
+#dashBtn { width: 66px; height: 66px; right: calc(124px + env(safe-area-inset-right)); bottom: calc(34px + env(safe-area-inset-bottom)); }
+#dashBtn.ready { box-shadow: 0 0 14px rgba(0, 234, 255, 0.7); }
+
+.kbd-hint {
+  position: absolute;
+  left: calc(var(--pad) + env(safe-area-inset-left));
+  bottom: calc(var(--pad) + env(safe-area-inset-bottom));
+  background: var(--panel);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 12px;
+  display: none;
+}
+
+/* show touch buttons on touch screens, keyboard hint on desktops */
+@media (hover: none), (pointer: coarse) {
+  .act { display: block; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .kbd-hint { display: block; }
+}
+
+/* ---------- menu + errors ---------- */
+#overlay, #error, .error {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 8, 23, 0.55);
+  padding: 12px;
+  overflow: auto;
+}
+#overlay[hidden], #error[hidden] { display: none; }
+#error, .error { z-index: 20; background: rgba(9, 8, 23, 0.9); }
+
+.panel {
+  width: min(460px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--violet);
+  border-radius: 18px;
+  padding: 18px 20px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(164, 92, 255, 0.25);
+}
+.panel h1 {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 6vw, 34px);
+  line-height: 1.05;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 0 14px var(--violet);
+}
+.panel h2 { margin: 0 0 4px; font-size: 14px; color: var(--cyan); }
+.panel p { margin: 6px 0; font-size: 13px; line-height: 1.45; color: #d9d4ff; }
+.panel .sub { font-size: 12px; color: #b9b2e8; }
+.how { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin: 10px 0; }
+.how > div { background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 9px 11px; }
+.how p { margin: 0; font-size: 12px; }
+.goal { color: #fff !important; font-weight: 600; }
+
+#startBtn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #06121a;
+  background: var(--cyan);
+  border: 0;
+  border-radius: 12px;
+}
+#startBtn:disabled { background: #38506a; color: #8aa0b5; }
+#startBtn:active:not(:disabled) { transform: scale(0.98); }
+.status { font-size: 12px !important; color: #8aa0ff !important; min-height: 16px; }
+.tip { font-size: 11px !important; color: #9a94c8 !important; }
+
+@media (max-height: 420px) {
+  .panel { padding: 10px 14px; }
+  .panel h1 { font-size: 20px; }
+  .panel h1 br { display: none; }
+  .sub, .tip { display: none; }
+  .how p { font-size: 11px; }
+}

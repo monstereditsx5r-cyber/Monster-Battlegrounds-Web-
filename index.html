@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090817">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MONSTER BATTLEGROUNDS</title>
+<link rel="stylesheet" href="style.css">
+<!-- Three.js is loaded from the internet (jsDelivr). Version is pinned so the game does not break by surprise. -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="touch-layer"></div>
+
+<div id="hud">
+  <div class="top-left">
+    <div class="pill" id="cores"><span class="gem">&#9670;</span> Cores <b id="coresVal">0</b></div>
+  </div>
+  <div class="top-right">
+    <div class="pill" id="fpsVal">-- fps</div>
+    <button class="chip" id="qualityBtn" type="button">Quality: auto</button>
+    <button class="chip" id="fsBtn" type="button" aria-label="Fullscreen">&#9974;</button>
+    <button class="chip" id="pauseBtn" type="button" aria-label="Pause">II</button>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="stickBase"><div id="stickKnob"></div></div>
+
+  <div class="kbd-hint">WASD move &middot; Space jump &middot; Shift dash &middot; drag mouse or Q / E to turn camera &middot; Esc pause</div>
+
+  <button class="act" id="dashBtn" type="button"><span class="fill" id="dashFill"></span><span class="lbl">DASH</span></button>
+  <button class="act big" id="jumpBtn" type="button"><span class="lbl">JUMP</span></button>
+</div>
+
+<div id="overlay">
+  <div class="panel">
+    <h1>MONSTER<br>BATTLEGROUNDS</h1>
+    <p class="sub">Arena prototype 02 &mdash; solo practice. Online multiplayer, weapons and enemies are not in this build yet.</p>
+    <div class="how">
+      <div><h2>Touch</h2><p>Left thumb: move<br>Right side: drag to look<br>JUMP twice for a double jump<br>DASH for a quick burst</p></div>
+      <div><h2>Keyboard</h2><p>WASD / arrows: move<br>Space: jump (twice = double)<br>Shift or F: dash<br>Mouse drag or Q / E: camera</p></div>
+    </div>
+    <p class="goal">Collect the glowing cores. Climb the platforms with double jumps.</p>
+    <button id="startBtn" type="button" disabled>Start</button>
+    <p id="statusText" class="status">Loading arena&hellip;</p>
+    <p class="tip">Best in landscape. Tap &#9974; for fullscreen.</p>
+  </div>
+</div>
+
+<div id="error" hidden>
+  <div class="panel">
+    <h2>The game did not start</h2>
+    <p></p>
+  </div>
+</div>
+
+<noscript><div class="error"><div class="panel"><h2>JavaScript is off</h2><p>Turn on JavaScript in your browser to play.</p></div></div></noscript>
+
+<script>
+  // If the game scripts have not run after 8 seconds, show a plain-language help message.
+  setTimeout(function () {
+    if (window.__mbStarted) return;
+    var box = document.getElementById('error');
+    box.querySelector('p').textContent =
+      'Check three things: (1) the internet is on, because Three.js loads online; ' +
+      '(2) you opened the game from a web address (GitHub Pages or a local server such as http://localhost:8080), ' +
+      'not by tapping the index.html file; (3) all the files from the folder were uploaded together.';
+    box.hidden = false;
+    document.getElementById('statusText').textContent = '';
+  }, 8000);
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
