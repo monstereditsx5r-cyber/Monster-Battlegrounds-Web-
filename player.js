@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { Body } from './physics.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 function lerpAngle(a, b, t) {
   let d = (b - a) % (Math.PI * 2);
@@ -155,6 +156,48 @@ export class Player {
     this.shadow.rotation.x = -Math.PI / 2;
     scene.add(this.shadow);
     this.respawn();
+
+    // Load the supplied textured Shadow Hunter GLB asynchronously.
+    // The procedural character remains visible as a fallback until the model is ready.
+    const loader = new GLTFLoader();
+    const modelUrl = new URL('./assets/shadow-hunter.glb.gz', import.meta.url).href;
+    fetch(modelUrl).then(async (response) => {
+      if (!response.ok) throw new Error(`Model download failed: ${response.status}`);
+      if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot decompress the optimized character file.');
+      const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+      return await new Response(stream).arrayBuffer();
+    }).then((arrayBuffer) => new Promise((resolve, reject) => {
+      loader.parse(arrayBuffer, new URL('./assets/', import.meta.url).href, resolve, reject);
+    })).then((gltf) => {
+      const imported = gltf.scene;
+      const bounds = new THREE.Box3().setFromObject(imported);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      bounds.getSize(size);
+      bounds.getCenter(center);
+      if (!Number.isFinite(size.y) || size.y <= 0) return;
+
+      // Fit the imported model to the existing player height and ground origin.
+      const targetHeight = 2.35;
+      const scale = targetHeight / size.y;
+      imported.scale.setScalar(scale);
+      imported.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+      imported.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = false;
+          obj.receiveShadow = false;
+          obj.frustumCulled = true;
+        }
+      });
+
+      // Keep the original movement/physics/camera code intact. This GLB has no rig,
+      // so it follows the player and bobs/leans, but does not have limb animation.
+      for (const child of this.model.children) child.visible = false;
+      this.model.add(imported);
+      this.importedModel = imported;
+    }).catch((error) => {
+      console.error('Shadow Hunter compressed GLB could not be loaded; using fallback model.', error);
+    });
   }
 
   get pos() { return this.body.pos; }
